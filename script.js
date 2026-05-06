@@ -17,6 +17,9 @@ const speedSlider = document.getElementById('speedSlider');
 const speedValueEl = document.getElementById('speedValue');
 const themeBtns = document.querySelectorAll('.theme-btn');
 
+// ---- 虚拟按键 DOM 引用 ----
+const dpadBtns = document.querySelectorAll('.dpad-btn');
+
 // ---- 排行榜 DOM 引用 ----
 const rankingsBody = document.getElementById('rankingsBody');
 const clearRankingsBtn = document.getElementById('clearRankingsBtn');
@@ -605,6 +608,62 @@ function handleKeyDown(e) {
     }
 }
 
+// ---- 触摸方向辅助函数 ----
+function setDirectionFromTouch(newDir) {
+    if (isGameOver || isPaused || !isPlaying) return;
+
+    const opposites = {
+        'UP': 'DOWN',
+        'DOWN': 'UP',
+        'LEFT': 'RIGHT',
+        'RIGHT': 'LEFT'
+    };
+
+    if (opposites[newDir] !== direction) {
+        nextDirection = newDir;
+    }
+}
+
+// ---- 触摸滑动检测 ----
+let touchStartX = 0;
+let touchStartY = 0;
+let isSwiping = false;
+
+function handleTouchStart(e) {
+    // 只在画布区域内检测滑动
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    if (
+        touch.clientX >= rect.left && touch.clientX <= rect.right &&
+        touch.clientY >= rect.top && touch.clientY <= rect.bottom
+    ) {
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        isSwiping = true;
+    }
+}
+
+function handleTouchEnd(e) {
+    if (!isSwiping) return;
+    isSwiping = false;
+
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - touchStartX;
+    const dy = touch.clientY - touchStartY;
+
+    // 最小滑动距离 20px 才触发
+    const minSwipe = 20;
+    if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+        // 水平滑动
+        setDirectionFromTouch(dx > 0 ? 'RIGHT' : 'LEFT');
+    } else {
+        // 垂直滑动
+        setDirectionFromTouch(dy > 0 ? 'DOWN' : 'UP');
+    }
+}
+
 // ---- 开始游戏（从开始界面） ----
 function startGame() {
     // 应用默认配色
@@ -649,6 +708,39 @@ clearRankingsBtn.addEventListener('click', () => {
     if (confirm('确定要清空所有历史记录吗？')) {
         clearRankings();
     }
+});
+
+// ---- 触摸事件（滑动控制方向） ----
+canvas.addEventListener('touchstart', handleTouchStart, { passive: true });
+document.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+// ---- 虚拟方向按键 ----
+dpadBtns.forEach(btn => {
+    const dir = btn.dataset.dir;
+
+    // 点击/触摸按下
+    const pressHandler = (e) => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        setDirectionFromTouch(dir);
+
+        // 如果在开始界面，点击方向键也启动游戏
+        if (!isPlaying && !isGameOver) {
+            startGame();
+        }
+    };
+
+    // 释放
+    const releaseHandler = (e) => {
+        btn.classList.remove('pressed');
+    };
+
+    btn.addEventListener('touchstart', pressHandler, { passive: false });
+    btn.addEventListener('touchend', releaseHandler, { passive: true });
+    btn.addEventListener('touchcancel', releaseHandler, { passive: true });
+    btn.addEventListener('mousedown', pressHandler);
+    btn.addEventListener('mouseup', releaseHandler);
+    btn.addEventListener('mouseleave', releaseHandler);
 });
 
 // ---- 启动 ----
