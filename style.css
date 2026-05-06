@@ -1,0 +1,561 @@
+/* ===== 全局重置 ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    color: #ffffff;
+    padding: 20px 0;
+}
+
+/* ===== 游戏容器 ===== */
+.game-container {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    max-width: 480px;
+    width: 100%;
+}
+
+/* ===== 头部区域 ===== */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #00ff88, #00cc6a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.score-board {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 8px 20px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.score-label {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 500;
+}
+
+#score {
+    font-size: 22px;
+    font-weight: 700;
+    color: #00ff88;
+    min-width: 30px;
+    text-align: center;
+}
+
+/* ===== 画布容器 ===== */
+.canvas-wrapper {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow:
+        0 0 30px rgba(0, 255, 136, 0.1),
+        inset 0 0 30px rgba(0, 0, 0, 0.3);
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #0d0d1a;
+    aspect-ratio: 1 / 1;
+}
+
+/* ===== 游戏遮罩（开始 / 结束共用） ===== */
+.game-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.game-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.game-overlay.hidden {
+    display: none;
+}
+
+.overlay-content {
+    text-align: center;
+    padding: 40px;
+}
+
+.overlay-content h2 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #ff4757;
+    text-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+}
+
+/* ---- 开始界面特殊样式 ---- */
+.start-title {
+    font-size: 40px !important;
+    color: #00ff88 !important;
+    text-shadow: 0 0 30px rgba(0, 255, 136, 0.5) !important;
+    margin-bottom: 8px !important;
+}
+
+.start-subtitle {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 28px;
+    letter-spacing: 2px;
+}
+
+.start-hint {
+    font-size: 13px !important;
+    color: rgba(255, 255, 255, 0.3) !important;
+    margin-top: 20px !important;
+    margin-bottom: 0 !important;
+    letter-spacing: 0.5px;
+}
+
+.overlay-content p {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 24px;
+}
+
+#finalScore {
+    font-size: 28px;
+    font-weight: 700;
+    color: #00ff88;
+}
+
+/* ===== 重新开始 / 开始按钮 ===== */
+.restart-btn {
+    background: linear-gradient(135deg, #00ff88, #00cc6a);
+    color: #0d0d1a;
+    border: none;
+    padding: 12px 36px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.5px;
+}
+
+.restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 255, 136, 0.35);
+}
+
+.restart-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(0, 255, 136, 0.2);
+}
+
+/* ================================================================
+   控制面板
+   ================================================================ */
+
+.controls-panel {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.control-group {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 14px;
+    padding: 14px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 10px;
+}
+
+.control-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #00ff88;
+    background: rgba(0, 255, 136, 0.1);
+    padding: 2px 10px;
+    border-radius: 6px;
+}
+
+/* ---- 滑块样式 ---- */
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.slider-mark {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.35);
+    min-width: 20px;
+    text-align: center;
+}
+
+.slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    outline: none;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00ff88, #00cc6a);
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+}
+
+.slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00ff88, #00cc6a);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.3);
+}
+
+/* ---- 配色选择按钮 ---- */
+.theme-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.theme-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+    min-width: 60px;
+}
+
+.theme-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+}
+
+.theme-btn.active {
+    border-color: #00ff88;
+    background: rgba(0, 255, 136, 0.1);
+    box-shadow: 0 0 16px rgba(0, 255, 136, 0.15);
+}
+
+.theme-preview {
+    display: block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--snake) 0deg 180deg,
+        var(--food) 180deg 360deg
+    );
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.theme-name {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 500;
+}
+
+.theme-btn.active .theme-name {
+    color: #00ff88;
+}
+
+/* ===== 操作提示 ===== */
+.controls-hint {
+    text-align: center;
+    margin-top: 16px;
+}
+
+.controls-hint p {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.35);
+    letter-spacing: 0.3px;
+}
+
+/* ================================================================
+   排行榜
+   ================================================================ */
+
+.rankings-panel {
+    margin-top: 20px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+}
+
+.rankings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.clear-btn {
+    background: rgba(255, 71, 87, 0.15);
+    color: #ff4757;
+    border: 1px solid rgba(255, 71, 87, 0.2);
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.clear-btn:hover {
+    background: rgba(255, 71, 87, 0.25);
+    transform: translateY(-1px);
+}
+
+.rankings-body {
+    padding: 12px 18px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+/* 自定义滚动条 */
+.rankings-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.rankings-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.rankings-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 2px;
+}
+
+.rankings-empty {
+    text-align: center;
+    padding: 20px 0;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* ---- 排行条目 ---- */
+.rank-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    transition: background 0.2s ease;
+}
+
+.rank-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.rank-item + .rank-item {
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.rank-number {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.rank-number.gold {
+    background: linear-gradient(135deg, #ffd700, #ffb300);
+    color: #1a1a2e;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+}
+
+.rank-number.silver {
+    background: linear-gradient(135deg, #c0c0c0, #a0a0a0);
+    color: #1a1a2e;
+    box-shadow: 0 0 10px rgba(192, 192, 192, 0.3);
+}
+
+.rank-number.bronze {
+    background: linear-gradient(135deg, #cd7f32, #b8722d);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(205, 127, 50, 0.3);
+}
+
+.rank-number.normal {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 12px;
+}
+
+.rank-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.rank-score {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.rank-meta {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.35);
+    margin-top: 2px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.rank-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.rank-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.4);
+    flex-shrink: 0;
+}
+
+/* ===== 响应式适配 ===== */
+@media (max-width: 520px) {
+    body {
+        padding: 10px 0;
+    }
+
+    .game-container {
+        padding: 20px;
+        border-radius: 16px;
+        margin: 12px;
+    }
+
+    .header h1 {
+        font-size: 20px;
+    }
+
+    .score-board {
+        padding: 6px 14px;
+    }
+
+    #score {
+        font-size: 18px;
+    }
+
+    .overlay-content h2 {
+        font-size: 26px;
+    }
+
+    .start-title {
+        font-size: 32px !important;
+    }
+
+    .restart-btn {
+        padding: 10px 28px;
+        font-size: 14px;
+    }
+
+    .theme-btn {
+        padding: 6px 10px;
+        min-width: 50px;
+    }
+
+    .theme-preview {
+        width: 24px;
+        height: 24px;
+    }
+
+    .theme-name {
+        font-size: 10px;
+    }
+
+    .rank-item {
+        padding: 8px 6px;
+    }
+
+    .rank-score {
+        font-size: 14px;
+    }
+}

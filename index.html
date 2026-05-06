@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贪吃蛇游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🐍 贪吃蛇</h1>
+            <div class="score-board">
+                <span class="score-label">得分</span>
+                <span id="score">0</span>
+            </div>
+        </div>
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+            <!-- 开始界面 -->
+            <div id="startOverlay" class="game-overlay visible">
+                <div class="overlay-content">
+                    <h2 class="start-title">🐍 贪吃蛇</h2>
+                    <p class="start-subtitle">经典街机游戏</p>
+                    <button id="startBtn" class="restart-btn">开始游戏</button>
+                    <p class="start-hint">方向键 / WASD 控制移动</p>
+                </div>
+            </div>
+
+            <!-- 游戏结束界面 -->
+            <div id="gameOverlay" class="game-overlay hidden">
+                <div class="overlay-content">
+                    <h2>游戏结束</h2>
+                    <p>最终得分：<span id="finalScore">0</span></p>
+                    <button id="restartBtn" class="restart-btn">重新开始</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 控制面板 ===== -->
+        <div class="controls-panel">
+            <!-- 速度控制 -->
+            <div class="control-group">
+                <label class="control-label">
+                    <span>🐢 速度</span>
+                    <span id="speedValue" class="control-value">中</span>
+                </label>
+                <div class="slider-container">
+                    <span class="slider-mark">慢</span>
+                    <input type="range" id="speedSlider" class="slider" min="1" max="5" value="3" step="1">
+                    <span class="slider-mark">快</span>
+                </div>
+            </div>
+
+            <!-- 配色选择 -->
+            <div class="control-group">
+                <label class="control-label">
+                    <span>🎨 配色</span>
+                </label>
+                <div class="theme-options" id="themeOptions">
+                    <button class="theme-btn active" data-theme="green" title="经典绿">
+                        <span class="theme-preview" style="--snake: #00ff88; --food: #ff4757;"></span>
+                        <span class="theme-name">经典</span>
+                    </button>
+                    <button class="theme-btn" data-theme="ocean" title="海洋蓝">
+                        <span class="theme-preview" style="--snake: #00d4ff; --food: #ff9f43;"></span>
+                        <span class="theme-name">海洋</span>
+                    </button>
+                    <button class="theme-btn" data-theme="neon" title="霓虹紫">
+                        <span class="theme-preview" style="--snake: #ff6bff; --food: #ffd93d;"></span>
+                        <span class="theme-name">霓虹</span>
+                    </button>
+                    <button class="theme-btn" data-theme="fire" title="烈焰红">
+                        <span class="theme-preview" style="--snake: #ff6b35; --food: #00ff88;"></span>
+                        <span class="theme-name">烈焰</span>
+                    </button>
+                    <button class="theme-btn" data-theme="ice" title="冰霜白">
+                        <span class="theme-preview" style="--snake: #a8e6cf; --food: #ff8b94;"></span>
+                        <span class="theme-name">冰霜</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-hint">
+            <p>方向键 / WASD 控制移动 · 空格键重新开始</p>
+        </div>
+
+        <!-- ===== 排行榜 ===== -->
+        <div class="rankings-panel" id="rankingsPanel">
+            <div class="rankings-header">
+                <span>🏆 排行榜</span>
+                <button id="clearRankingsBtn" class="clear-btn" title="清空记录">清空</button>
+            </div>
+            <div class="rankings-body" id="rankingsBody">
+                <div class="rankings-empty">暂无记录，开始一局游戏吧！</div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
